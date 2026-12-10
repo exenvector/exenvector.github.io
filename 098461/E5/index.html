@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Drone E5</title>
+<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+<base target="_blank">
+<link rel="icon" type="image/png" href="./Qgis2threejs.png">
+<link rel="stylesheet" type="text/css" href="./Qgis2threejs.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./three/three.module.js",
+    "three/addons/": "./three/",
+    "lib/": "./"
+  }
+}
+</script>
+
+<script defer src="./dat-gui/dat.gui.js"></script>
+</head>
+<body>
+<div id="view"></div>
+
+<!-- popup -->
+<div id="popup">
+  <div id="closebtn">&times;</div>
+  <div id="popupbar"></div>
+  <div id="popupbody">
+    <div id="popupcontent"></div>
+
+    <!-- query result -->
+    <div id="queryresult">
+      <table id="qr_coords_table">
+        <caption>Clicked coordinates <div id="zoomtopoint" class="action-zoom zoombtn"></div></caption>
+        <tr><td id="qr_coords"></td></tr>
+      </table>
+
+      <table id="qr_layername_table">
+        <caption>Layer <div id="zoomtolayer" class="action-zoom zoombtn"></div></caption>
+        <tr><td id="qr_layername"></td></tr>
+      </table>
+
+      <table id="qr_attrs_table">
+        <caption>Attributes</caption>
+      </table>
+
+      <!-- camera actions and measure tool -->
+      <div id="orbitbtn" class="action-btn action-orbit">Orbit</div>
+      <div id="measurebtn" class="action-btn">Measure distance</div>
+    </div>
+
+    <div id="help">
+      <h1>Current View URL</h1>
+      <div><input id="urlbox" type="text"></div>
+
+      <div id="usage">
+<h1>Usage - MapControls</h1>
+<table>
+  <tr><td colspan="2" class="star">Mouse</td></tr>
+  <tr><td>Left button + Move</td><td>Pan</td></tr>
+  <tr><td>Mouse Wheel</td><td>Zoom</td></tr>
+  <tr><td>Right button + Move</td><td>Orbit</td></tr>
+  <tr><td>Ctrl + Left button + Move</td><td>Orbit</td></tr>
+  <tr><td>Ctrl + Right button + Move</td><td>Look Around</td></tr>
+
+  <tr><td colspan="2" class="star">Keys</td></tr>
+  <tr><td>Arrow keys</td><td>Move Horizontally</td></tr>
+  <tr><td>Shift + Arrow keys</td><td>Orbit</td></tr>
+  <tr><td>Ctrl + Arrow keys</td><td>Look Around</td></tr>
+  <tr><td>Shift + Ctrl + Up / Down</td><td>Zoom In / Out</td></tr>
+  <tr><td>L</td><td>Toggle Label Visibility</td></tr>
+  <tr><td>R</td><td>Start / Stop Orbit Animation</td></tr>
+  <tr><td>W</td><td>Wireframe Mode</td></tr>
+  <tr><td>Shift + R</td><td>Reset Camera Position</td></tr>
+</table>
+
+      </div>
+
+
+      <h1>About</h1>
+      <div id="about">
+        This page was made with <a href="https://www.qgis.org/">QGIS</a> and
+        <a href="https://github.com/minorua/Qgis2threejs">Qgis2threejs</a> plugin (version 3.3).
+
+        <div class="attribution">Powered by <a href="https://threejs.org/">three.js</a>, <a href="https://github.com/dataarts/dat.gui">dat.gui</a>.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- progress bar -->
+<div id="progress"><div id="progressbar"></div></div>
+
+<!-- header and footer -->
+<div id="header"></div>
+<div id="footer"></div>
+
+<!-- animation -->
+<div id="narrativebox" class="ef1">
+  <div id="narbody">
+
+  </div>
+  <div id="nextbtn"></div>
+</div>
+
+<script type="module">
+import { app, conf, gui, modules } from "./Qgis2threejs.js";
+import "./gui_dat.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+modules["OrbitControls"] = OrbitControls;
+import { MapControls } from "three/addons/controls/MapControls.js";
+modules["MapControls"] = MapControls;
+import { ViewHelper } from "three/addons/helpers/ViewHelper.js";
+modules["ViewHelper"] = ViewHelper;
+
+
+conf.coord.visible = false;
+conf.viewpoint.preset = {lookAt:{x:441699.7446816276,y:6539497.935646134,z:228.4852443321457},pos:{x:441703.4361946357,y:6538146.589362515,z:1052.3554425599282}};
+conf.northArrow.enabled = true;
+conf.northArrow.color = 0x666666;
+
+const container = document.getElementById("view")
+app.init(container);
+
+app.addEventListener("sceneLoaded", () => {
+  if (conf.gui.customPlane) {
+    // If not specified, z range of scene bounding box is used.
+    var zMin = undefined,
+        zMax = undefined;
+    gui.dat.initCustomPlaneFolder(zMin, zMax);
+  }
+});
+
+app.loadSceneFile("./data/index/scene.json").then((scene) => {
+  app.start();
+  gui.dat.initLayersFolder(scene);
+});
+</script>
+</body>
+</html>
